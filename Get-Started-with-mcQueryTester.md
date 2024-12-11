@@ -7,9 +7,9 @@ This is an Java application and can be used in MacOS, Linux and Windows systems.
 
 The tool is intended to be used by Database Administrators via command line. You just need  to have a Java installed in your machine or database server, no additional installation or configuration is required.
 
-When executed, the tool will generate a output like this:
+When executed, the tool will generated a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100
+$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100 --computeMetrics=yes
 
 Enter a password for usr_test user:
 
@@ -210,45 +210,7 @@ session.metrics_filter="name = 'cell physical IO bytes eligible for smart IOs'"
 ```
 
 Aditionally, you can combine multiple filter using AND / OR expressions.
-
-Example output when metrics is enabled:
-```
-
-                          Computed Session Metrics (V$MYSTAT)
-------------------------------------------------------------------------------------------
-          Value Diff : Metric Name
-------------------------------------------------------------------------------------------
-                  69 : CPU used by this session
-                  69 : CPU used when call started
-                  77 : DB time
-              10,902 : Requests to/from client
-              10,702 : SQL*Net roundtrips to/from client
-             135,414 : bytes received via SQL*Net from client
-           1,139,520 : bytes sent via SQL*Net to client
-              10,100 : calls to get snapshot scn: kcmgss
-                 200 : calls to kcmgcs
-                   1 : concurrency wait time
-             995,904 : cumulative DB time in requests
-                   1 : cursor authentications
-              10,100 : execute count
-                   8 : global enqueue gets sync
-                   8 : global enqueue releases
-              10,892 : non-idle wait count
-                   4 : non-idle wait time
-                 200 : opened cursors cumulative
-                 100 : opened cursors current
-                 200 : parse count (total)
-                 100 : process last non-idle time
-                 100 : session cursor cache count
-             131,072 : session pga memory max
-             327,440 : session uga memory
-             258,072 : session uga memory max
-                 100 : sorts (memory)
-               6,404 : sorts (rows)
-              10,802 : user calls
-                 233 : workarea executions - optimal
-------------------------------------------------------------------------------------------
-```
+##### NOTE: When you specify a custom filter, the output will include all metrics that corresponds to your filter. Otherwise, the output will include all metrics where Delta value is greater than zero.
 
 ## F) Enabling Oracle SQL Translation Framework
 You can enable the SQL Translation feature in the mcQueryTester sessions by specifying an profile name in --translationProfileName.
