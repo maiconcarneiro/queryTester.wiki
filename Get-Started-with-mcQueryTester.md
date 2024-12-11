@@ -9,7 +9,7 @@ The tool is intended to be used by Database Administrators via command line. You
 
 When executed, the tool will generated a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100 --computeMetrics=yes
+$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100
 
 Enter a password for usr_test user:
 
