@@ -7,9 +7,9 @@ This is an Java application and can be used in MacOS, Linux and Windows systems.
 
 The tool is intended to be used by Database Administrators via command line. You just need  to have a Java installed in your machine or database server, no additional installation or configuration is required.
 
-When executed, the tool will generated a output like this:
+When executed, the tool will generate a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100 --computeMetrics=yes
+$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100
 
 Enter a password for usr_test user:
 
