@@ -7,6 +7,71 @@ This is an Java application and can be used in MacOS, Linux and Windows systems.
 
 The tool is intended to be used by Database Administrators via command line. You just need  to have a Java installed in your machine or database server, no additional installation or configuration is required.
 
+When executed, the tool will generated a output like this:
+```
+$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100 --computeMetrics=yes
+
+Enter a password for usr_test user:
+
+
+mcQueryTester - A Free Oracle SQL Stress Test Tool
+
+
+==========================================================================================
+Configuration file..........: select.cfg
+# of connections............: 100
+# of execs per connection...: 100
+# of Total executions.......: 10000
+SQL Query Script File ......: myselect.sql
+SQL Query Binds File .......:
+Session Compute Metrics.....: yes
+Session Metrics Filter......:
+Session Parameters File.....:
+Session Translation Profile.:
+Session Action ID...........: 6a6fb1bdd7a03d7e28d853c90012cbf4
+==========================================================================================
+
+Testing database connection...
+Execution is in progress. Please wait ...
+Completed.
+
+------------------------------------------------------------------------------------------
+Elapsed time: 1.99 (sec)
+------------------------------------------------------------------------------------------
+
+                          Computed Session Metrics (V$MYSTAT)
+------------------------------------------------------------------------------------------
+          Value Diff : Metric Name
+------------------------------------------------------------------------------------------
+                   2 : CCursor + sql area evicted
+                  47 : CPU used by this session
+                  47 : CPU used when call started
+                  68 : DB time
+              10,857 : Requests to/from client
+              10,657 : SQL*Net roundtrips to/from client
+             135,099 : bytes received via SQL*Net from client
+           1,129,749 : bytes sent via SQL*Net to client
+              10,100 : calls to get snapshot scn: kcmgss
+                 200 : calls to kcmgcs
+             782,310 : cumulative DB time in requests
+              10,100 : execute count
+              10,878 : non-idle wait count
+                   1 : non-idle wait time
+                 200 : opened cursors cumulative
+                 100 : opened cursors current
+                 200 : parse count (total)
+                 100 : process last non-idle time
+                 100 : session cursor cache count
+             131,072 : session pga memory max
+             523,760 : session uga memory
+             258,072 : session uga memory max
+                 100 : sorts (memory)
+               6,017 : sorts (rows)
+                   3 : sql area evicted
+              10,757 : user calls
+                 220 : workarea executions - optimal
+------------------------------------------------------------------------------------------
+```
 ## A) Get started
 #### 1) Download the tool from Dibiei blog repository:
 ``` shell
