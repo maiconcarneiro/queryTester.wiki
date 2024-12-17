@@ -182,12 +182,12 @@ alter session set optimizer_index_cost_adj=5;
 session.parameters_file=my_alter_sessions1.sql
 ```
 
-## E) Session Metrics
-The tool can capture the BEGIN and END values from V$MYSTAT and compute the DELTA values automatically. 
+## E) Session & SQL Metrics
+The tool can capture the BEGIN and END values from views V$MYSTAT, GV$SQL and compute the DELTA values automatically. 
 
-For concurrent sessions, the values will be summarized from all sessions and presented as an global aggregated value.
+For concurrent sessions, the values from V$MYSTAT will be summarized from all sessions and presented as an global aggregated value.
 
-#### 1) Enable or disable the metrics capture:
+#### 1) Enable or disable the session metrics capture:
 You can specify yes or true value to enable this feature. To disable it, you can use no or false value.
 ``` conf
 session.compute_metrics=yes
@@ -195,7 +195,7 @@ session.compute_metrics=yes
 
 You can also use command line parameter to enable this:
 ``` bash
---computeMetrics=yes
+--sessionMetrics=yes
 ```
 
 #### 2) Filtering the metrics names
@@ -211,6 +211,13 @@ session.metrics_filter="name = 'cell physical IO bytes eligible for smart IOs'"
 
 Aditionally, you can combine multiple filter using AND / OR expressions.
 ##### NOTE: When you specify a custom filter, the output will include all metrics that corresponds to your filter. Otherwise, the output will include all metrics where Delta value is greater than zero.
+
+#### 3) Enable or disable the SQL metrics:
+This option will preview the SQL_ID for the SQL_TEXT using Oracle SQL Translation feature (supported with 12c+).
+Using this SQL_ID, the tool will collect metrics from GV$SQL at the BEGIN and the END of test, and then calculate the DELTA values.
+``` conf
+sql.compute_metrics=yes
+```
 
 ## F) Enabling Oracle SQL Translation Framework
 You can enable the SQL Translation feature in the mcQueryTester sessions by specifying an profile name in --translationProfileName.
