@@ -150,19 +150,23 @@ java -jar mcQueryTester.jar --config=inserts.cfg
 
 ## C) Workload Control
 You can control the workload as a number of concurrent connections and number of executions per connection.
+You can also control the fetch size when executing query that return data from the database.
+All parameters are optional and the default value is 1.
 
 #### Using command line options:
 
 ``` bash
---numConnections=32 --numExecs=1000 
+--numConnections=32 --numExecs=1000 --fetchSize=1000
 ```
 #### Using properties in configuration file:
 ``` conf
 run.connectios=32
 run.execsPerConnection=1000
+run.fetch_size=1000
 ```
 
-In both examples, the SQL should get a total of 32.000 executions (32 connections X 1000 execs per connection).
+###### In both examples, the SQL should get a total of 32.000 executions (32 connections X 1000 execs per connection).
+
 
 
 ## D) Session Control
