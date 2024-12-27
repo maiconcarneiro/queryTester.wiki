@@ -9,7 +9,7 @@ The tool is intended to be used by Database Administrators via command line. You
 
 When executed, the tool will generate a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=select.cfg --numConnections=100 --numExecs=100
+$ java -jar mcQueryTester.jar --config=select.cfg --threads=100 --numExecs=100
 
 Enter a password for usr_test user:
 
@@ -156,7 +156,7 @@ All parameters are optional and the default value is 1.
 #### Using command line options:
 
 ``` bash
---numConnections=32 --numExecs=1000 --fetchSize=1000
+--threads=32 --execsPerThread=1000 --fetchSize=1000
 ```
 #### Using properties in configuration file:
 ``` conf
@@ -186,12 +186,14 @@ alter session set optimizer_index_cost_adj=5;
 session.parameters_file=my_alter_sessions1.sql
 ```
 
-## E) Session & SQL Metrics
-The tool can capture the BEGIN and END values from views V$MYSTAT, GV$SQL and compute the DELTA values automatically. 
+## E) Getting Execution Metrics
+The tool can capture the BEGIN and END values from views V$MYSTAT, GV$SQL and compute the DELTA values automatically.
 
+
+### 1) Session Metrics (V$MYSTAT)
 For concurrent sessions, the values from V$MYSTAT will be summarized from all sessions and presented as an global aggregated value.
 
-#### 1) Enable or disable the session metrics capture:
+#### 1.1) Enable or disable the session metrics capture:
 You can specify yes or true value to enable this feature. To disable it, you can use no or false value.
 ``` conf
 session.compute_metrics=yes
@@ -202,7 +204,7 @@ You can also use command line parameter to enable this:
 --sessionMetrics=yes
 ```
 
-#### 2) Filtering the metrics names
+#### 1.2) Filtering the metrics names
 If you are interested in specific metrics, then you can use any SQL where expression to apply your own filters:
 ###### Using like:
 ``` conf
@@ -213,14 +215,28 @@ session.metrics_filter="name like 'cell%'"
 session.metrics_filter="name = 'cell physical IO bytes eligible for smart IOs'"
 ```
 
-Aditionally, you can combine multiple filter using AND / OR expressions.
+Additionally, you can combine multiple filter using AND / OR expressions.
 ##### NOTE: When you specify a custom filter, the output will include all metrics that corresponds to your filter. Otherwise, the output will include all metrics where Delta value is greater than zero.
 
-#### 3) Enable or disable the SQL metrics:
+### 3) SQL Metrics (GV$SQL):
 This option will preview the SQL_ID for the SQL_TEXT using Oracle SQL Translation feature (supported with 12c+).
+
 Using this SQL_ID, the tool will collect metrics from GV$SQL at the BEGIN and the END of test, and then calculate the DELTA values.
+
+#### 3.1) Enabling SQL metrics capture
+Using property file:
 ``` conf
 sql.compute_metrics=yes
+```
+Using command line:
+``` bash
+--sqlMetrics=yes
+```
+
+#### 3.2) Restricting the output
+You can restrict the result to output only metrics with value greater than 0 (zero):
+``` bash
+--sqlMetrics=with_value
 ```
 
 ## F) Enabling Oracle SQL Translation Framework
@@ -232,12 +248,12 @@ java -jar mcQueryTester.jar --config=example.cfg --translationProfileName=USR_TE
 ```
 
 ## G) Finding sessions of mcQueryTester in the target Database
-All sessios opened in the Database is identified with MODULE='mcQueryTester' 
+All sessions opened in the Database is identified with MODULE='mcQueryTester'
 
 Also the sessions that execute the SQL query is identified with the "Session Action ID" value in ACTION column of GV$SESSION view.
 
 ### Example
-The output should contains the Session Action ID like this:
+The output should contain the Session Action ID like this:
 ``` 
 Session Action ID...........: 731e96a012c456023e76229132b424c0
 ```
@@ -260,6 +276,33 @@ WHERE ACTION='731e96a012c456023e76229132b424c0';
 SELECT INST_ID, SID, PREV_SQL_ID, STATUS, EVENT 
 FROM GV$SESSION 
 WHERE MODULE='mcQueryTester';
+```
+
+## H) TNS & JDBC Options
+This tool is developed with Oracle JDBC (OJDBC) Driver.
+By default, the driver will follow the same rules as any other Oracle Client, so you can exist TNS configuration.
+
+#### TNS Admin
+The application will use the first TNS using the precedence:
+
+````
+1: --tnsAdmin parameter
+2: $TNS_ADMIN (OS environment variable)
+3: $ORACLE_HOME/network/admin (OS environment variable)
+````
+
+#### OJDBC Properties
+You can customize the JDBC configuration using your own OJDBC properties files.
+
+1) Create an new ojdbc property file, example:
+``` config
+oracle.jdbc.allowedLogonVersion=11
+oracle.jdbc.thinForceDNSLoadBalancing=true
+```
+
+2) Then, update the mcQueryTester config file to include the 'jdbc.property_file' as below:
+``` config
+jdbc.property_file=/home/oracle/test/my_ojdbc.properties
 ```
 
 ## Restrictions
