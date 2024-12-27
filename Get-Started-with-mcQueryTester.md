@@ -153,20 +153,83 @@ You can control the workload as a number of concurrent connections and number of
 You can also control the fetch size when executing query that return data from the database.
 All parameters are optional and the default value is 1.
 
-#### Using command line options:
+### Controling the number of executions and concurrency
 
-``` bash
---threads=32 --execsPerThread=1000 --fetchSize=1000
-```
-#### Using properties in configuration file:
+#### 1) Using properties in configuration file:
+Supported properties the govern the number of execution & concurrent threads.
+
+- All the properties are optional and are overridden by the equivalent command line parameter.
 ``` conf
-run.connectios=32
-run.execsPerConnection=1000
-run.fetch_size=1000
+run.executions=500
+run.threads=10
+run.execsPerThread=50
 ```
 
-###### In both examples, the SQL should get a total of 32.000 executions (32 connections X 1000 execs per connection).
+#### 2) Examples using command line:
 
+c1) Run the query 500 times with 10 concurrent threads/connections (will result in 50 executions per thread):
+``` bash
+--executions=500 --threads=10
+```
+
+c2) Run the query 500 times with 25 executions per thread (will result in 20 concurrent threads):
+``` bash
+--executions=500 --execsPerThread=25
+```
+
+c3) Start 50 concurrent threads with 100 executions per thread (will result a total of 5.000 executions):
+``` bash
+--threads=50 --execsPerThread=100
+```
+
+### Rules of precedence
+
+- When --executions is used with --threads, the --execsPerThread value will be derived automatically (executions/threads).
+- When --executions is used with --execsPerThread, the --threads value will be derived automatically (executions/execsPerThread).
+- When --threads and --execsPerThread are used together, the --executions will be ignored.
+- If the value of execsPerThread cannot be divided equally between all the threads, the first thread will assume the additional executions to complete the task.
+
+
+
+### Controlling the Fetch Size
+When testing an SELECT statement, you can change the default Fetch Size (10) used by the tool.
+
+This option is helpfully to demonstrate the impact of tuning this attribute for batch routines that select and return a high number of rows.
+
+Using property file:
+```
+run.fetch_size=200
+```
+
+Using command line:
+```
+--fetchSize=200
+```
+
+###### TIP: When testing the fetch size parameter, enable Session Metrics and look for '%client%' metrics ;)
+
+
+### Control Reuse of Database Connection
+By default, the tool will open one connection per thread. 
+
+Example, considering the previous example with 500 executions and 10 threads, the tool will open 10 database connections and execute the query 50 times within each connection.
+
+You can change this to reproduce a very bad behavior of some applications that open and close one connection for every SQL execution.
+
+``` shell
+--reuseConnection=no
+```
+
+With this parameter, for the previous example, the tool will open and close a total of 500 connections (one per SQL execution).
+
+However, note that only 50 connections should be opened at same time, as the number of concurrent threads is 50.
+
+If you want to reproduce the worst scenario, you can do something like this:
+``` shell
+---threads=500 --execsPerThread=1 --reuseConnection=no
+```
+
+This example will result in 500 connections being opened at the same time (or trying)
 
 
 ## D) Session Control
@@ -233,7 +296,7 @@ Using command line:
 --sqlMetrics=yes
 ```
 
-#### 3.2) Restricting the output
+#### 3.2) Showing Only Metrics with Value 
 You can restrict the result to output only metrics with value greater than 0 (zero):
 ``` bash
 --sqlMetrics=with_value
@@ -278,7 +341,7 @@ FROM GV$SESSION
 WHERE MODULE='mcQueryTester';
 ```
 
-## H) TNS & JDBC Options
+## H) Advanced TNS & JDBC Options
 This tool is developed with Oracle JDBC (OJDBC) Driver.
 By default, the driver will follow the same rules as any other Oracle Client, so you can exist TNS configuration.
 
@@ -291,10 +354,15 @@ The application will use the first TNS using the precedence:
 3: $ORACLE_HOME/network/admin (OS environment variable)
 ````
 
+How to override the default TNS Admin:
+``` shell
+java -jar mcQueryTester --config=demo.cfg --tnsAdmin=/home/oracle/tns
+```
+
 #### OJDBC Properties
 You can customize the JDBC configuration using your own OJDBC properties files.
 
-1) Create an new ojdbc property file, example:
+1) Create an new ojdbc property file, example 'my_ojdbc.properties' :
 ``` config
 oracle.jdbc.allowedLogonVersion=11
 oracle.jdbc.thinForceDNSLoadBalancing=true
@@ -303,6 +371,28 @@ oracle.jdbc.thinForceDNSLoadBalancing=true
 2) Then, update the mcQueryTester config file to include the 'jdbc.property_file' as below:
 ``` config
 jdbc.property_file=/home/oracle/test/my_ojdbc.properties
+```
+
+## I) Others
+### SQL ID Preview
+If you want to seed a preview of SQL_ID generated to the query being tested, enable this option in the config file:
+``` config
+sql.preview_sqlid=yes
+```
+
+### Output behavior
+If you want omit the detail of message generated by the tool, you can disable them with these options in config file:
+``` config
+options.show_phase_times=no
+options.show_progress_messages=no
+```
+Where show_phase_times control if the Elapsed time will be calculated per phase, and show_progress_messages control if the log messages will be printed in the output.
+
+
+And you should see anything like this in the output when start the test:
+``` shell
+27/12/2024 18:02:12: Getting SQL Id
+27/12/2024 18:02:12: Calculated SQL ID (Preview): f52s6k68h0rxm
 ```
 
 ## Restrictions
