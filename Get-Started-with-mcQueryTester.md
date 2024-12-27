@@ -9,7 +9,7 @@ The tool is intended to be used by Database Administrators via command line. You
 
 When executed, the tool will generate a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=fetch_demo.cfg --executions=500 --threads=10 --sqlMetrics=with_value
+$ java -jar mcQueryTester.jar --config=demo.cfg --executions=500 --threads=10 --sqlMetrics=with_value
 
 mcQueryTester - A Free Oracle SQL Stress Test Tool
 Visit https://dibiei.blog for more information.
