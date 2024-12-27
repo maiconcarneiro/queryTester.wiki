@@ -9,71 +9,84 @@ The tool is intended to be used by Database Administrators via command line. You
 
 When executed, the tool will generate a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=select.cfg --threads=100 --numExecs=100
-
-Enter a password for usr_test user:
+$ java -jar mcQueryTester.jar --config=fetch_demo.cfg --executions=500 --threads=10 --sqlMetrics=with_value
+DEBUG: cenario 2
 
 
 mcQueryTester - A Free Oracle SQL Stress Test Tool
+Visit https://dibiei.blog for more information.
 
 
 ==========================================================================================
-Configuration file..........: select.cfg
-# of connections............: 100
-# of execs per connection...: 100
-# of Total executions.......: 10000
-SQL Query Script File ......: myselect.sql
-SQL Query Binds File .......:
+Configuration file..........: fetch_demo.cfg
+Database Information........: localhost:1521/freepdb1
+SQL Query Script File ......: sql/select_fetch_test.sql
+SQL Query Binds File .......: sql/select_fetch_test.bind
+SQL Preview SQL ID..........: yes
+SQL Compute Metrics.........: yes
 Session Compute Metrics.....: yes
-Session Metrics Filter......:
+Session Metrics Filter......: value >0 and name like '%client%'
 Session Parameters File.....:
 Session Translation Profile.:
-Session Action ID...........: 6a6fb1bdd7a03d7e28d853c90012cbf4
+Session Action ID...........: 8677d3a89556e1d3a98ad56786baab5d
+
+# of Threads................: 10
+# of Execs per Thread.......: 50
+# of Executions total.......: 500
+# of Rows per Fetch.........: 10
 ==========================================================================================
 
-Testing database connection...
-Execution is in progress. Please wait ...
-Completed.
+27/12/2024 20:01:36: Testing database connection...
+27/12/2024 20:01:37: Validating Session Metrics query
+27/12/2024 20:01:37: Getting SQL Id
+27/12/2024 20:01:37: Calculated SQL ID (Preview): 108njrn7uc683
+27/12/2024 20:01:37: Getting initial SQL Metrics
+27/12/2024 20:01:37: SQL Execution in progress ...
+27/12/2024 20:01:37: SQL Execution completed.
+27/12/2024 20:01:37: Getting final SQL Metrics
+27/12/2024 20:01:37: Test completed.
 
 ------------------------------------------------------------------------------------------
-Elapsed time: 1.99 (sec)
+Elapsed time: 277.85 (ms)
 ------------------------------------------------------------------------------------------
+
+Phase Name                       Elap Avg (ms)  Elap Max (ms)   Elap Min (ms)        %
+------------------------------  --------------- --------------- --------------- --------
+Compute Session Metrics                    2.40            3.84            1.86     1.38
+Open DB Connection                       141.35          156.76          100.84    56.42
+SQL Step 1: Prepare                         .17             .37             .05      .13
+SQL Step 2: Execution                     64.56           75.57           55.11    27.20
+SQL Step 3: Fetch Data                    59.23           77.73           52.96    27.98
+------------------------------------------------------------------------------------------
+
+========================================================================================
+         Computed SQL Metrics from GV$SQL for SQL ID 108njrn7uc683
+========================================================================================
+Metric Name                         | Begin      | End        | Delta      | Per exec
+---------------------------------------------------------------------------------------
+Buffer Gets                         |      5,783 |      7,277 |      1,494 |       3.03
+CPU Time (ms)                       |        110 |        122 |         12 |       0.03
+Elapsed Time (ms)                   |        182 |        215 |         33 |       0.07
+Executions                          |      1,493 |      1,986 |        493 |       1.00
+Fetches                             |      2,996 |      3,994 |        998 |       2.02
+Pinned Total                        |      1,493 |      1,992 |        499 |       1.01
+Rows Processed                      |     14,970 |     19,950 |      4,980 |      10.10
+---------------------------------------------------------------------------------------
+
+
 
                           Computed Session Metrics (V$MYSTAT)
 ------------------------------------------------------------------------------------------
           Value Diff : Metric Name
 ------------------------------------------------------------------------------------------
-                   2 : CCursor + sql area evicted
-                  47 : CPU used by this session
-                  47 : CPU used when call started
-                  68 : DB time
-              10,857 : Requests to/from client
-              10,657 : SQL*Net roundtrips to/from client
-             135,099 : bytes received via SQL*Net from client
-           1,129,749 : bytes sent via SQL*Net to client
-              10,100 : calls to get snapshot scn: kcmgss
-                 200 : calls to kcmgcs
-             782,310 : cumulative DB time in requests
-              10,100 : execute count
-              10,878 : non-idle wait count
-                   1 : non-idle wait time
-                 200 : opened cursors cumulative
-                 100 : opened cursors current
-                 200 : parse count (total)
-                 100 : process last non-idle time
-                 100 : session cursor cache count
-             131,072 : session pga memory max
-             523,760 : session uga memory
-             258,072 : session uga memory max
-                 100 : sorts (memory)
-               6,017 : sorts (rows)
-                   3 : sql area evicted
-              10,757 : user calls
-                 220 : workarea executions - optimal
+               1,040 : Requests to/from client
+               1,040 : SQL*Net roundtrips to/from client
+                   0 : bytes received via SQL*Net from client (converted to MBytes)
+                   0 : bytes sent via SQL*Net to client (converted to MBytes)
 ------------------------------------------------------------------------------------------
 ```
 ## A) Get started
-#### 1) Download the tool from Dibiei blog repository:
+#### 1) Download the tool from my blog repository:
 ``` shell
 mkdir ~/mcQueryTester
 cd  ~/mcQueryTester
