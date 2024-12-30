@@ -1,11 +1,11 @@
 # mcQueryTester
-###### By Maicon Carneiro (dibiei.blog)
+###### _Created by Maicon Carneiro (dibiei.blog)_
 ### What is that ?
 The mcQueryTester is an Free SQL Stress Test tool that can run the same SQL statement how many times you want using concurrent/parallel connections in Oracle Database.
 
-This is an Java application and can be used in MacOS, Linux and Windows systems. No JDBC driver is required as it already included in the package.
+The tool is intended for DBAs and developers run yours custom test case with your own SQL query against an Oracle database and then analyze the impact of the test by using ASH, AWR, or even using the metrics that are automatically captured by this tool. 
 
-The tool is intended to be used by Database Administrators via command line. You just need  to have a Java installed in your machine or database server, no additional installation or configuration is required.
+This is an Java application and can be used in MacOS, Linux and Windows systems. No additional JDBC driver is required as it already included in the tool. This is a command line tool e no GUI support is required, you only need a terminal with Java 8 or higher installed.
 
 When executed, the tool will generate a output like this:
 ```
@@ -178,26 +178,26 @@ run.execsPerThread=50
 
 #### 2) Examples using command line:
 
-c1) Run the query 500 times with 10 concurrent threads/connections (will result in 50 executions per thread):
+**Use Case 1:** Execute the query 500 times with 10 concurrent threads/connections (will result in 50 executions per thread):
 ``` bash
 --executions=500 --threads=10
 ```
 
-c2) Run the query 500 times with 25 executions per thread (will result in 20 concurrent threads):
+**Use Case 2:**  Execute the query 500 times with 25 executions per thread (will result in 20 concurrent threads):
 ``` bash
 --executions=500 --execsPerThread=25
 ```
 
-c3) Start 50 concurrent threads with 100 executions per thread (will result a total of 5.000 executions):
+**Use Case 3:**  Start 50 concurrent threads with 100 executions per thread (will result a total of 5.000 executions):
 ``` bash
 --threads=50 --execsPerThread=100
 ```
 
 ### Rules of precedence
 
-- When --executions is used with --threads, the --execsPerThread value will be derived automatically (executions/threads).
-- When --executions is used with --execsPerThread, the --threads value will be derived automatically (executions/execsPerThread).
-- When --threads and --execsPerThread are used together, the --executions will be ignored.
+- When **--executions** is used with **--threads**, the **--execsPerThread** value will be derived automatically as **executions / threads**.
+- When **--executions** is used with **--execsPerThread**, the **--threads** value will be derived automatically as **executions / execsPerThread**.
+- When **--threads** and **--execsPerThread** are used together, the value of **--executions** will be ignored.
 - If the value of execsPerThread cannot be divided equally between all the threads, the first thread will assume the additional executions to complete the task.
 
 
@@ -241,7 +241,6 @@ If you want to reproduce the worst scenario, you can do something like this:
 ```
 
 This example will result in 500 connections being opened at the same time (or trying)
-
 
 ## D) Session Control
 You can use a file with custom 'ALTER SESSION' statements.
@@ -313,16 +312,28 @@ You can restrict the result to output only metrics with value greater than 0 (ze
 --sqlMetrics=with_value
 ```
 
-## F) Enabling Oracle SQL Translation Framework
-You can enable the SQL Translation feature in the mcQueryTester sessions by specifying an profile name in --translationProfileName.
+## F) Using SQL Translation Profile
+You can enable the SQL Translation feature in the mcQueryTester sessions by specifying an profile name in the  --translationProfileName parameter.
 
 ##### Example:
 ``` shell
 java -jar mcQueryTester.jar --config=example.cfg --translationProfileName=USR_TEST.MY_PROFILE1
 ```
 
-## G) Finding sessions of mcQueryTester in the target Database
-All sessions opened in the Database is identified with MODULE='mcQueryTester'
+## G) Using Client-Side Connection Pool
+By default, the tool will open new Database connections at runtime without using connection pool. 
+In this default configuration, you can notice a relevant elapsed time in "Open DB Connection" phase.
+
+You can change this behavior by enabling the use of connection pooling using the following parameter:
+```` shell
+ --useConnectionPool=yes
+````
+
+When connection pool is enabled, the tool will use Oracle Universal Connection Pool (UCP) and pre-open the connections before start the SQL executions, simulating an real-world scenario where is expected to have the connections already opened and available to use. So, you should notice a lower elapsed times for "DB Open Connection" phase.
+
+
+##  Finding sessions of mcQueryTester in the target Database
+All sessions opened in the Database is identified with PROGRAM and MODULE equals to 'mcQueryTester', with can be used to track this connections in GV$SESSION view or even in Listener logs.
 
 Also the sessions that execute the SQL query is identified with the "Session Action ID" value in ACTION column of GV$SESSION view.
 
@@ -391,20 +402,21 @@ If you want to seed a preview of SQL_ID generated to the query being tested, ena
 sql.preview_sqlid=yes
 ```
 
-### Output behavior
-If you want omit the detail of message generated by the tool, you can disable them with these options in config file:
-``` config
-options.show_phase_times=no
-options.show_progress_messages=no
-```
-Where show_phase_times control if the Elapsed time will be calculated per phase, and show_progress_messages control if the log messages will be printed in the output.
-
-
 And you should see anything like this in the output when start the test:
 ``` shell
 27/12/2024 18:02:12: Getting SQL Id
 27/12/2024 18:02:12: Calculated SQL ID (Preview): f52s6k68h0rxm
 ```
+
+### Output behavior
+If you want omit the detail of message generated by the tool, you can disable them with these options in config file:
+``` config
+options.show_phase_times=no
+options.show_progress_messages=no
+options.show_summary_header=no
+```
+Where show_phase_times control if the Elapsed time will be calculated per phase, and show_progress_messages control if the log messages will be printed in the output.
+
 
 ## Restrictions
 Current version has the following restrictions:
