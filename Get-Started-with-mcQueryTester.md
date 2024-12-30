@@ -1,5 +1,7 @@
 # mcQueryTester
-###### _Created by Maicon Carneiro (dibiei.blog)_
+Created by [Maicon Carneiro](https://www.linkedin.com/in/maiconcarneiro) | (dibiei.blog)
+
+
 ### What is that ?
 The mcQueryTester is an Free SQL Stress Test tool that can run the same SQL statement how many times you want using concurrent/parallel connections in Oracle Database.
 
