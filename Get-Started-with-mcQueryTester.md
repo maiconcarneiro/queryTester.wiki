@@ -1,5 +1,5 @@
 # mcQueryTester
-Created by [Maicon Carneiro](https://www.linkedin.com/in/maiconcarneiro) | (dibiei.blog)
+Created by <a href="https://www.linkedin.com/in/maiconcarneiro" target="_blank">Maicon Carneiro</a> (dibiei.blog)
 
 
 ### What is that ?
