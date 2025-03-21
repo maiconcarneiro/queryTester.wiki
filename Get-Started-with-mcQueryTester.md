@@ -3,17 +3,17 @@ Created by <a href="https://www.linkedin.com/in/maiconcarneiro" target="_blank">
 
 
 ### What is that ?
-The mcQueryTester is an Free SQL Stress Test tool that can run the same SQL statement how many times you want using concurrent/parallel connections in Oracle Database.
+The queryTester is an Free SQL Stress Test tool that can run the same SQL statement how many times you want using concurrent/parallel connections in Oracle Database.
 
-The tool is intended for DBAs and developers run yours custom test case with your own SQL query against an Oracle database and then analyze the impact of the test by using ASH, AWR, or even using the metrics that are automatically captured by this tool. 
+The tool is intended for DBAs and developers run yours custom test case with your own SQL query against an Oracle database and then analyze the impact of the test by using ASH, AWR, or even using the metrics that are automatically captured by this tool.
 
 This is an Java application and can be used in MacOS, Linux and Windows systems. No additional JDBC driver is required as it already included in the tool. This is a command line tool e no GUI support is required, you only need a terminal with Java 8 or higher installed.
 
 When executed, the tool will generate a output like this:
 ```
-$ java -jar mcQueryTester.jar --config=demo.cfg --executions=500 --threads=10 --sqlMetrics=with_value
+$ java -jar queryTester.jar --config=demo.cfg --executions=500 --threads=10 --sqlMetrics=with_value
 
-mcQueryTester - A Free Oracle SQL Stress Test Tool
+queryTester - A Free Oracle SQL Stress Test Tool
 Visit https://dibiei.blog for more information.
 
 
@@ -88,9 +88,9 @@ Rows Processed                      |     14,970 |     19,950 |      4,980 |    
 ## A) Get started
 #### 1) Download the tool from my blog repository:
 ``` shell
-mkdir ~/mcQueryTester
-cd  ~/mcQueryTester
-wget "https://github.com/maiconcarneiro/blog-dibiei/blob/main/mcQueryTester.jar"
+mkdir ~/queryTester
+cd  ~/queryTester
+wget "https://github.com/maiconcarneiro/blog-dibiei/blob/main/queryTester.jar"
 ```
 
 #### 2) Create a script file with SQL to be executed
@@ -102,7 +102,7 @@ SELECT SYSDATE FROM DUAL;
 #### 3) Create a configuration file
 ###### Example using the helper command line:
 ``` shell
- java -jar mcQueryTester --create_sample_config
+ java -jar queryTester.jar --create_sample_config
 ```
 
 #### 4) Update the configuration file
@@ -113,10 +113,10 @@ db.user=usr_test
 sql.query=my_select.sql
 ```
 
-#### 5) Execute the mcQueryTester
+#### 5) Execute the queryTester
 ###### Example using sample_config.cfg:
 ``` bash
-java -jar mcQueryTester.jar --config=sample_config.cfg
+java -jar queryTester.jar --config=sample_config.cfg
 ```
 
 ## B) SQL with Bind Variables
@@ -155,10 +155,10 @@ sql.query=sql/insertMyTable.sql
 sql.binds=sql/insertMyTable.bind
 ```
 
-#### 3) Execute the he mcQueryTester using configuration file inserts.cfg
+#### 3) Execute the he queryTester using configuration file inserts.cfg
 
 ```
-java -jar mcQueryTester.jar --config=inserts.cfg
+java -jar queryTester.jar --config=inserts.cfg
 ```
 
 ## C) Workload Control
@@ -223,7 +223,7 @@ Using command line:
 
 
 ### Control Reuse of Database Connection
-By default, the tool will open one connection per thread. 
+By default, the tool will open one connection per thread.
 
 Example, considering the previous example with 500 executions and 10 threads, the tool will open 10 database connections and execute the query 50 times within each connection.
 
@@ -308,22 +308,22 @@ Using command line:
 --sqlMetrics=yes
 ```
 
-#### 3.2) Showing Only Metrics with Value 
+#### 3.2) Showing Only Metrics with Value
 You can restrict the result to output only metrics with value greater than 0 (zero):
 ``` bash
 --sqlMetrics=with_value
 ```
 
 ## F) Using SQL Translation Profile
-You can enable the SQL Translation feature in the mcQueryTester sessions by specifying an profile name in the  --translationProfileName parameter.
+You can enable the SQL Translation feature in the queryTester sessions by specifying an profile name in the  --translationProfileName parameter.
 
 ##### Example:
 ``` shell
-java -jar mcQueryTester.jar --config=example.cfg --translationProfileName=USR_TEST.MY_PROFILE1
+java -jar queryTester.jar --config=example.cfg --translationProfileName=USR_TEST.MY_PROFILE1
 ```
 
 ## G) Using Client-Side Connection Pool
-By default, the tool will open new Database connections at runtime without using connection pool. 
+By default, the tool will open new Database connections at runtime without using connection pool.
 In this default configuration, you can notice a relevant elapsed time in "Open DB Connection" phase.
 
 You can change this behavior by enabling the use of connection pooling using the following parameter:
@@ -335,7 +335,7 @@ When connection pool is enabled, the tool will use Oracle Universal Connection P
 
 
 ## H) Advanced JDBC Options
-###### **Note:** This section is optional, you need only inform a EZCONNECT in **db.url** parameter in the config file. 
+###### **Note:** This section is optional, you need only inform a EZCONNECT in **db.url** parameter in the config file.
 ###### However, if you need more custom or advanced JDBC and or TNS options, this section is intended to provide this flexbility to you.
 
 #
@@ -353,7 +353,7 @@ The application will use the first TNS using the precedence:
 
 How to override the default TNS Admin:
 ``` shell
-java -jar mcQueryTester --config=demo.cfg --tnsAdmin=/home/oracle/tns
+java -jar queryTester.jar --config=demo.cfg --tnsAdmin=/home/oracle/tns
 ```
 
 #### OJDBC Properties
@@ -365,7 +365,7 @@ oracle.jdbc.allowedLogonVersion=11
 oracle.jdbc.thinForceDNSLoadBalancing=true
 ```
 
-Step 2) Update the mcQueryTester config file to include the 'jdbc.property_file' as below:
+Step 2) Update the queryTester config file to include the 'jdbc.property_file' as below:
 ``` config
 jdbc.property_file=/home/oracle/test/my_ojdbc.properties
 ```
@@ -394,8 +394,8 @@ Where show_phase_times control if the Elapsed time will be calculated per phase,
 
 
 
-##  Finding sessions of mcQueryTester in the target Database
-All sessions opened in the Database is identified with PROGRAM and MODULE equals to 'mcQueryTester', with can be used to track this connections in GV$SESSION view or even in Listener logs.
+##  Finding sessions of queryTester in the target Database
+All sessions opened in the Database is identified with PROGRAM and MODULE equals to 'queryTester', with can be used to track this connections in GV$SESSION view or even in Listener logs.
 
 Also the sessions that execute the SQL query is identified with the "Session Action ID" value in ACTION column of GV$SESSION view.
 
@@ -422,7 +422,7 @@ WHERE ACTION='731e96a012c456023e76229132b424c0';
 ``` sql
 SELECT INST_ID, SID, PREV_SQL_ID, STATUS, EVENT 
 FROM GV$SESSION 
-WHERE MODULE='mcQueryTester';
+WHERE MODULE='queryTester';
 ```
 
 
